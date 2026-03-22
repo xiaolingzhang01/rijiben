@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>思绪MindFlow - 原型预览</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+        .phone-frame {
+            width: 375px;
+            height: 812px;
+            background: #0F172A;
+            border-radius: 40px;
+            overflow: hidden;
+            box-shadow: 0 25px 80px rgba(0,0,0,0.4);
+            position: relative;
+        }
+        .phone-notch {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 30px;
+            background: #000;
+            border-radius: 0 0 20px 20px;
+            z-index: 100;
+        }
+        .screen {
+            height: 100%;
+            overflow-y: auto;
+            padding-top: 50px;
+            padding-bottom: 90px;
+        }
+        .screen::-webkit-scrollbar { display: none; }
+        
+        /* 首页样式 */
+        .header {
+            padding: 20px;
+            color: #E2E8F0;
+        }
+        .header h1 { font-size: 28px; font-weight: 300; letter-spacing: 2px; }
+        .header .date { font-size: 14px; color: #94A3B8; margin-top: 5px; }
+        
+        .input-area {
+            margin: 0 15px 20px;
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 20px;
+            padding: 15px;
+            backdrop-filter: blur(10px);
+        }
+        .input-area textarea {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: #E2E8F0;
+            font-size: 16px;
+            resize: none;
+            min-height: 80px;
+            outline: none;
+        }
+        .input-area textarea::placeholder { color: #64748B; }
+        .input-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+        }
+        .tag-input {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .tag {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 12px;
+        }
+        .save-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        
+        .memo-list { padding: 0 15px; }
+        .memo-card {
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            backdrop-filter: blur(10px);
+            border-left: 3px solid;
+        }
+        .memo-card.positive { border-left-color: #10B981; }
+        .memo-card.neutral { border-left-color: #64748B; }
+        .memo-card.negative { border-left-color: #EF4444; }
+        .memo-content {
+            color: #E2E8F0;
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+        .memo-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: #64748B;
+        }
+        .memo-tags { display: flex; gap: 6px; }
+        .memo-tag {
+            background: rgba(102, 126, 234, 0.2);
+            color: #94A3B8;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+        
+        /* 底部导航 */
+        .tab-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding-bottom: 20px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+        .tab-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #64748B;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .tab-item.active { color: #667eea; }
+        .tab-item svg { width: 24px; height: 24px; }
+        .tab-item span { font-size: 11px; }
+        
+        /* 洞察页面 */
+        .insight-card {
+            margin: 15px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
+            border-radius: 20px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+        .insight-card h3 {
+            color: #E2E8F0;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+        .insight-content {
+            color: #CBD5E1;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+        .insight-highlight {
+            background: rgba(102, 126, 234, 0.3);
+            padding: 2px 8px;
+            border-radius: 6px;
+            color: #A5B4FC;
+        }
+        
+        /* 星云图预览 */
+        .nebula-preview {
+            margin: 15px;
+            height: 250px;
+            background: radial-gradient(ellipse at center, rgba(102, 126, 234, 0.15) 0%, transparent 70%);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        .nebula-node {
+            position: absolute;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 11px;
+            font-weight: 500;
+            animation: float 4s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .nebula-node.work {
+            width: 70px; height: 70px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            top: 30%; left: 20%;
+            animation-delay: 0s;
+        }
+        .nebula-node.life {
+            width: 60px; height: 60px;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            top: 50%; left: 55%;
+            animation-delay: 1s;
+        }
+        .nebula-node.thought {
+            width: 50px; height: 50px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            top: 25%; left: 65%;
+            animation-delay: 2s;
+        }
+        .nebula-line {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(90deg, rgba(102, 126, 234, 0.5), rgba(118, 75, 162, 0.5));
+            transform-origin: left center;
+        }
+        
+        .screen-title {
+            color: #E2E8F0;
+            font-size: 24px;
+            font-weight: 300;
+            padding: 20px;
+        }
+        
+        /* 统计卡片 */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            padding: 0 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 32px;
+            font-weight: 300;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stat-label {
+            color: #64748B;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+        
+        /* 隐藏非活动屏幕 */
+        .screen-content { display: none; }
+        .screen-content.active { display: block; }
+    </style>
+</head>
+<body>
+    <div class="phone-frame">
+        <div class="phone-notch"></div>
+        
+        <div class="screen">
+            <!-- 首页 -->
+            <div class="screen-content active" id="screen-home">
+                <div class="header">
+                    <h1>思绪 MindFlow</h1>
+                    <div class="date">2026年3月22日 星期日</div>
+                </div>
+                
+                <div class="input-area">
+                    <textarea placeholder="此刻，你在想什么..." id="memoInput"></textarea>
+                    <div class="input-actions">
+                        <div class="tag-input">
+                            <span class="tag">心情</span>
+                            <span class="tag">工作</span>
+                        </div>
+                        <button class="save-btn" onclick="addMemo()">记录</button>
+                    </div>
+                </div>
+                
+                <div class="memo-list" id="memoList">
+                    <div class="memo-card positive">
+                        <div class="memo-content">终于完成了项目的重构，代码整洁了很多。看到自己的努力有成果，特别有成就感！💪</div>
+                        <div class="memo-meta">
+                            <div class="memo-tags">
+                                <span class="memo-tag">工作</span>
+                                <span class="memo-tag">成就</span>
+                            </div>
+                            <span>2小时前</span>
+                        </div>
+                    </div>
+                    <div class="memo-card neutral">
+                        <div class="memo-content">今天去了一家新开的咖啡馆，环境还可以，就是人有点多。咖啡味道中规中矩。</div>
+                        <div class="memo-meta">
+                            <div class="memo-tags">
+                                <span class="memo-tag">生活</span>
+                                <span class="memo-tag">咖啡</span>
+                            </div>
+                            <span>昨天</span>
+                        </div>
+                    </div>
+                    <div class="memo-card negative">
+                        <div class="memo-content">又失眠了...脑子里各种想法停不下来。希望明天能好一些。</div>
+                        <div class="memo-meta">
+                            <div class="memo-tags">
+                                <span class="memo-tag">睡眠</span>
+                                <span class="memo-tag">焦虑</span>
+                            </div>
+                            <span>3天前</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 洞察页 -->
+            <div class="screen-content" id="screen-insight">
+                <div class="screen-title">洞察</div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number">42</div>
+                        <div class="stat-label">本月记录</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">68%</div>
+                        <div class="stat-label">积极情绪</div>
+                    </div>
+                </div>
+                
+                <div class="insight-card">
+                    <h3>🌟 本周洞察</h3>
+                    <div class="insight-content">
+                        过去一周，你的<span class="insight-highlight">工作相关</span>记录占比较高（45%）。
+                        值得注意的是，<span class="insight-highlight">周三</span>你的情绪波动较大，
+                        可能与那个项目截止有关。
+                    </div>
+                </div>
+                
+                <div class="insight-card">
+                    <h3>🔗 思维连接</h3>
+                    <div class="insight-content">
+                        你多次提到"代码重构"和"学习新技术"，
+                        显示出<span class="insight-highlight">持续成长</span>的意愿。
+                        建议：保持这个节奏，但别忘了给自己放松的时间。
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 星云页 -->
+            <div class="screen-content" id="screen-nebula">
+                <div class="screen-title">思维星云</div>
+                <div class="nebula-preview">
+                    <div class="nebula-node work">工作<br><small>15</small></div>
+                    <div class="nebula-node life">生活<br><small>12</small></div>
+                    <div class="nebula-node thought">思考<br><small>8</small></div>
+                </div>
+                <div class="insight-card">
+                    <h3>🌌 主题分布</h3>
+                    <div class="insight-content">
+                        你的思维星云呈现出<span class="insight-highlight">三个核心星系</span>：
+                        工作、生活和深度思考。其中工作与生活之间的连接最为紧密，
+                        说明你在努力寻找平衡。
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 统计页 -->
+            <div class="screen-content" id="screen-stats">
+                <div class="screen-title">统计</div>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-number">156</div>
+                        <div class="stat-label">总记录数</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">23</div>
+                        <div class="stat-label">标签数量</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">45天</div>
+                        <div class="stat-label">连续记录</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">128字</div>
+                        <div class="stat-label">平均长度</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 底部导航 -->
+        <div class="tab-bar">
+            <div class="tab-item active" onclick="switchTab('home', this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+                <span>首页</span>
+            </div>
+            <div class="tab-item" onclick="switchTab('insight', this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <span>洞察</span>
+            </div>
+            <div class="tab-item" onclick="switchTab('nebula', this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <line x1="21.17" y1="8" x2="12" y2="8"></line>
+                    <line x1="3.95" y1="6.06" x2="8.54" y2="14"></line>
+                    <line x1="10.88" y1="21.94" x2="15.46" y2="14"></line>
+                </svg>
+                <span>星云</span>
+            </div>
+            <div class="tab-item" onclick="switchTab('stats', this)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="20" x2="18" y2="10"></line>
+                    <line x1="12" y1="20" x2="12" y2="4"></line>
+                    <line x1="6" y1="20" x2="6" y2="14"></line>
+                </svg>
+                <span>统计</span>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function switchTab(screenName, tabElement) {
+            // 隐藏所有屏幕
+            document.querySelectorAll('.screen-content').forEach(el => {
+                el.classList.remove('active');
+            });
+            // 显示目标屏幕
+            document.getElementById('screen-' + screenName).classList.add('active');
+            
+            // 更新导航状态
+            document.querySelectorAll('.tab-item').forEach(el => {
+                el.classList.remove('active');
+            });
+            tabElement.classList.add('active');
+        }
+        
+        function addMemo() {
+            const input = document.getElementById('memoInput');
+            if (input.value.trim()) {
+                const list = document.getElementById('memoList');
+                const newCard = document.createElement('div');
+                newCard.className = 'memo-card positive';
+                newCard.innerHTML = `
+                    <div class="memo-content">${input.value}</div>
+                    <div class="memo-meta">
+                        <div class="memo-tags">
+                            <span class="memo-tag">心情</span>
+                        </div>
+                        <span>刚刚</span>
+                    </div>
+                `;
+                list.insertBefore(newCard, list.firstChild);
+                input.value = '';
+            }
+        }
+    </script>
+</body>
+</html>
